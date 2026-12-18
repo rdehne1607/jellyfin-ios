@@ -23,6 +23,10 @@
   },
   "addServer": {
     "address": "Server Address",
+    "localServers": "Local servers",
+    "refresh": "Refresh",
+    "noneFound": "No local servers found. Enter an address below.",
+    "unavailable": "Discovery unavailable. Check local network access or enter an address below.",
     "validation": {
       "empty": "$t(addServer.address) cannot be empty",
       "invalid": "$t(addServer.address) is invalid",

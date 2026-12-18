@@ -31,9 +31,11 @@
       "requireFullScreen": false,
       "bundleIdentifier": "org.jellyfin.expo",
       "entitlements": {
+        "com.apple.developer.networking.multicast": true,
         "com.apple.developer.device-information.user-assigned-device-name": true
       },
       "infoPlist": {
+        "NSLocalNetworkUsageDescription": "Find and connect to Jellyfin servers on your local network.",
         "NSCameraUsageDescription": "Allow $(PRODUCT_NAME) to access your camera.",
         "UIBackgroundModes": [
           "audio",

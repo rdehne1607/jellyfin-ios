@@ -6,7 +6,7 @@
 import { useNavigation } from '@react-navigation/native';
 import React, { useContext } from 'react';
 import { useTranslation } from 'react-i18next';
-import { Image, KeyboardAvoidingView, Platform, StyleSheet, View } from 'react-native';
+import { Image, KeyboardAvoidingView, Platform, ScrollView, StyleSheet, View } from 'react-native';
 import { Icon, Text, ThemeContext } from 'react-native-elements';
 import { SafeAreaView } from 'react-native-safe-area-context';
 
@@ -33,43 +33,47 @@ const AddServerScreen = () => {
 				style={styles.container}
 				edges={[ 'right', 'bottom', 'left' ]}
 			>
-				<View style={styles.logoContainer}>
-					<Image
-						style={styles.logoImage}
-						source={
-							settingStore.getTheme().dark ?
-								require('@jellyfin/ux-ios/logo-dark.png') :
-								require('@jellyfin/ux-ios/logo-light.png')
-						}
-						fadeDuration={0} // we need to adjust Android devices (https://facebook.github.io/react-native/docs/image#fadeduration) fadeDuration prop to `0` as it's default value is `300`
-					/>
-				</View>
-				<View>
-					<ServerInput
-						label={
-							<View style={styles.labelContainer}>
-								<Text
-									style={{
-										...styles.label,
-										color: theme.colors.grey1
-									}}
-								>
-									{t('addServer.address')}
-								</Text>
-								<Icon
-									type='ionicon'
-									name={getIconName('help-circle')}
-									containerStyle={styles.icon}
-									color={theme.colors.black}
-									onPress={() => {
-										navigation.navigate(Screens.ServerHelpScreen);
-									}}
-								/>
-							</View>
-						}
-						placeholder='https://jellyfin.org'
-					/>
-				</View>
+				<ScrollView contentContainerStyle={styles.content} keyboardShouldPersistTaps='handled'>
+					<View style={styles.logoContainer}>
+						<Image
+							style={styles.logoImage}
+							source={
+								settingStore.getTheme().dark ?
+									require('@jellyfin/ux-ios/logo-dark.png') :
+									require('@jellyfin/ux-ios/logo-light.png')
+							}
+							fadeDuration={0} // we need to adjust Android devices (https://facebook.github.io/react-native/docs/image#fadeduration) fadeDuration prop to `0` as it's default value is `300`
+						/>
+					</View>
+					<View>
+						<ServerInput
+							showDiscovery
+							autoFocus={false}
+							label={
+								<View style={styles.labelContainer}>
+									<Text
+										style={{
+											...styles.label,
+											color: theme.colors.grey1
+										}}
+									>
+										{t('addServer.address')}
+									</Text>
+									<Icon
+										type='ionicon'
+										name={getIconName('help-circle')}
+										containerStyle={styles.icon}
+										color={theme.colors.black}
+										onPress={() => {
+											navigation.navigate(Screens.ServerHelpScreen);
+										}}
+									/>
+								</View>
+							}
+							placeholder='https://jellyfin.org'
+						/>
+					</View>
+				</ScrollView>
 			</SafeAreaView>
 		</KeyboardAvoidingView>
 	);
@@ -80,13 +84,16 @@ const styles = StyleSheet.create({
 		flex: 1
 	},
 	container: {
-		flex: 1,
+		flex: 1
+	},
+	content: {
+		flexGrow: 1,
 		justifyContent: 'space-evenly'
 	},
 	logoContainer: {
 		alignSelf: 'center',
 		paddingVertical: 10,
-		height: '40%',
+		height: 140,
 		maxHeight: 151,
 		maxWidth: '90%'
 	},

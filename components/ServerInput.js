@@ -16,11 +16,14 @@ import { useStores } from '../hooks/useStores';
 import { getIconName } from '../utils/Icons';
 import { parseUrl, validateServer } from '../utils/ServerValidator';
 
+import ServerDiscovery from './ServerDiscovery';
+
 const sanitizeHost = (url = '') => url.trim();
 
 const ServerInput = React.forwardRef(function ServerInput({
 	onError = () => { /* noop */ },
 	onSuccess = () => { /* noop */ },
+	showDiscovery = false,
 	...props
 }, ref) {
 	const [ host, setHost ] = useState('');
@@ -32,9 +35,9 @@ const ServerInput = React.forwardRef(function ServerInput({
 	const { t } = useTranslation();
 	const { theme } = useContext(ThemeContext);
 
-	const onAddServer = async () => {
-		console.log('add server', host);
-		if (!host) {
+	const onAddServer = async (address = host) => {
+		if (isValidating) return;
+		if (!address) {
 			setIsValid(false);
 			setValidationMessage(t('addServer.validation.empty'));
 			onError();
@@ -48,7 +51,7 @@ const ServerInput = React.forwardRef(function ServerInput({
 		// Parse the entered url
 		let url;
 		try {
-			url = parseUrl(host);
+			url = parseUrl(address);
 			console.log('parsed url', url);
 		} catch (err) {
 			console.info(err);
@@ -78,43 +81,55 @@ const ServerInput = React.forwardRef(function ServerInput({
 	};
 
 	return (
-		<Input
-			testID='server-input'
-			ref={ref}
-			inputContainerStyle={{
-				...styles.inputContainerStyle,
-				backgroundColor: theme.colors.searchBg
-			}}
-			leftIcon={{
-				name: getIconName('globe-outline'),
-				type: 'ionicon',
-				color: theme.colors.grey3
-			}}
-			leftIconContainerStyle={styles.leftIconContainerStyle}
-			labelStyle={{
-				color: theme.colors.grey1
-			}}
-			placeholderTextColor={theme.colors.grey3}
-			rightIcon={isValidating ? <ActivityIndicator /> : null}
-			selectionColor={theme.colors.primary}
-			autoCapitalize='none'
-			autoCorrect={false}
-			autoCompleteType='off'
-			autoFocus={true}
-			keyboardType={Platform.OS === 'ios' ? 'url' : 'default'}
-			returnKeyType='go'
-			textContentType='URL'
-			editable={!isValidating}
-			value={host}
-			errorMessage={isValid ? null : validationMessage}
-			onChangeText={text => setHost(sanitizeHost(text))}
-			onSubmitEditing={() => onAddServer()}
-			{...props}
-		/>
+		<>
+			{showDiscovery && (
+				<ServerDiscovery
+					disabled={isValidating}
+					onSelect={address => {
+						setHost(address);
+						onAddServer(address);
+					}}
+				/>
+			)}
+			<Input
+				testID='server-input'
+				ref={ref}
+				inputContainerStyle={{
+					...styles.inputContainerStyle,
+					backgroundColor: theme.colors.searchBg
+				}}
+				leftIcon={{
+					name: getIconName('globe-outline'),
+					type: 'ionicon',
+					color: theme.colors.grey3
+				}}
+				leftIconContainerStyle={styles.leftIconContainerStyle}
+				labelStyle={{
+					color: theme.colors.grey1
+				}}
+				placeholderTextColor={theme.colors.grey3}
+				rightIcon={isValidating ? <ActivityIndicator /> : null}
+				selectionColor={theme.colors.primary}
+				autoCapitalize='none'
+				autoCorrect={false}
+				autoCompleteType='off'
+				autoFocus={true}
+				keyboardType={Platform.OS === 'ios' ? 'url' : 'default'}
+				returnKeyType='go'
+				textContentType='URL'
+				editable={!isValidating}
+				value={host}
+				errorMessage={isValid ? null : validationMessage}
+				onChangeText={text => setHost(sanitizeHost(text))}
+				onSubmitEditing={() => onAddServer()}
+				{...props}
+			/>
+		</>
 	);
 });
 
 ServerInput.propTypes = {
+	showDiscovery: PropTypes.bool,
 	onError: PropTypes.func,
 	onSuccess: PropTypes.func
 };

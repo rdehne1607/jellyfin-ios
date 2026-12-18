@@ -10,6 +10,7 @@ import { AUTHORIZATION_PARAMETER } from '@jellyfin/sdk/lib/constants';
 import { MediaType } from '@jellyfin/sdk/lib/generated-client/models/media-type';
 import { nativeApplicationVersion } from 'expo-application';
 import { activateKeepAwake, deactivateKeepAwake } from 'expo-keep-awake';
+import { openAuthSessionAsync } from 'expo-web-browser';
 import React, { ForwardRefRenderFunction, useImperativeHandle, useRef, useState } from 'react';
 import { useTranslation } from 'react-i18next';
 import { Alert, BackHandler, Platform } from 'react-native';
@@ -143,6 +144,22 @@ true;
 						data.item.filename,
 						data.item.url
 					));
+					break;
+				}
+				case 'oauth.authorize': {
+					const reply = (url: string) => {
+						innerRef.current?.injectJavaScript(
+							`window.NativeShell?.oauth?.complete?.(${JSON.stringify(url)}); true;`
+						);
+					};
+					const redirect = 'org.jellyfin.expo:/oauth/callback';
+					if (typeof data?.url !== 'string' || !data.url.startsWith('https://')) {
+						reply('');
+						break;
+					}
+					openAuthSessionAsync(data.url, redirect).then(result => {
+						reply(result.type === 'success' && result.url.startsWith(redirect + '?') ? result.url : '');
+					}).catch(() => reply(''));
 					break;
 				}
 				case 'openUrl':

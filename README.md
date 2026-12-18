@@ -65,3 +65,9 @@ Translations can be improved very easily from our [Weblate](https://translate.je
 |:-:|:-:|:-:|-|
 | [Jellyfin for iOS](https://github.com/jellyfin/jellyfin-ios) | ✅ Active | iOS, iPadOS | The app in this repository. It is a web wrapper based on Expo (React Native) with some native enhancements. It is available on the [App Store](https://apps.apple.com/us/app/jellyfin-mobile/id1480192618?mt=8) for iPhone and iPad. |
 | [Swiftfin](https://github.com/jellyfin/swiftfin) | ✅ Active | iOS, iPadOS, tvOS | Swiftfin is a modern video client. Designed in Swift to maximize direct play with the power of VLC and look native on all classes of Apple devices. The beta is available on the [App Store](https://apps.apple.com/us/app/swiftfin/id1604098728). |
+
+## Local server discovery
+
+The Add Server screen sends Jellyfin's discovery request over UDP port 7359. Build the checked-in Xcode project so that the React Native module in `ios/Jellyfin/JellyfinDiscovery.m` is included. For a device build, use an App ID and provisioning profile with [Apple's multicast entitlement](https://developer.apple.com/documentation/bundleresources/entitlements/com.apple.developer.networking.multicast) enabled. The user must allow local network access. Refresh after granting permission if the first search is empty.
+
+To test on a device, open Add Server on the same network as an auto-discoverable Jellyfin server, check the advertised name and address, and select it. Also verify the manual field remains editable when the network blocks broadcasts.
